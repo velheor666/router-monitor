@@ -1,2 +1,0 @@
-[console_scripts]
-router-monitor = router_monitor.main:main
