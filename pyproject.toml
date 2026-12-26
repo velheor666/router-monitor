@@ -1,0 +1,11 @@
+[project]
+name = "router-monitor"
+version = "0.1.0"
+description = "Мониторинг роутера с уведомлениями на email"
+requires-python = ">3.11"
+dependencies = [
+    "requests>=2.31",
+]
+
+[project.scripts]
+router-monitor = "router_monitor.main:main"

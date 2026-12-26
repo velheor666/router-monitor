@@ -1,0 +1,6 @@
+Metadata-Version: 2.4
+Name: router-monitor
+Version: 0.1.0
+Summary: Мониторинг роутера с уведомлениями на email
+Requires-Python: >3.11
+Requires-Dist: requests>=2.31
