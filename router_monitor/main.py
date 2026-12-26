@@ -4,8 +4,37 @@ import argparse
 import sys
 
 import requests
+import os
+import smtplib
+from datetime import datetime
+from email.message import EmailMessage
+
+from dotenv import load_dotenv
 
 TIMEOUT = 5 # секунд
+
+load_dotenv()  #читает .env из текущей папки
+
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.mail.ru")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
+SMTP_USER = os.getenv("SMTP_USER")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
+ALERT_TO = os.getenv("ALERT_TO")
+
+
+def send_alert(url: str) -> None:
+    """Отправляет письмо о недоступности роутера."""
+    msg = EmailMessage()
+    msg["Subject"] = f"Роутер не отвечает: {url}"
+    msg["From"] = SMTP_USER
+    msg["To"] = ALERT_TO
+    msg.set_content(
+        f"Роутер {url} не отвечает.\n"
+        f"Проверено: {datetime.now():%Y-%m-%d %H:%M:%S}"
+    )
+    with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT) as server:
+        server.login(SMTP_USER, SMTP_PASSWORD)
+        server.send_message(msg)
 
 
 def check_router(url: str) -> bool:
@@ -27,6 +56,11 @@ def main() -> int:
         print("Роутер в порядке")
         return 0
     print("Роутер не отвечает!")
+    try:
+        send_alert(args.url)
+        print("Уведомление отправлено")
+    except Exception as error:
+        print(f"Не удалось отправить письмо: {error}")
     return 1
 
 
