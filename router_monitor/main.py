@@ -1,6 +1,7 @@
 """Мониторинг роутера: проверка доступности и уведомления на email."""
 
 import argparse
+import logging
 import os
 import smtplib
 import sys
@@ -14,6 +15,15 @@ from dotenv import load_dotenv
 TIMEOUT = 5 # секунд
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")  # читает .env из любой папки
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    handlers=[
+        logging.StreamHandler(),
+        logging.FileHandler(Path(__file__).resolve().parent.parent / "monitor.log", encoding="utf-8"),
+    ],
+)
+logger = logging.getLogger(__name__)
 
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.mail.ru")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
@@ -53,14 +63,14 @@ def main() -> int:
     args = parser.parse_args()
 
     if check_router(args.url):
-        print("Роутер в порядке")
+        logger.info("Роутер в порядке")
         return 0
-    print("Роутер не отвечает!")
+    logger.warning("Роутер не отвечает!")
     try:
         send_alert(args.url)
-        print("Уведомление отправлено")
+        logger.info("Уведомление отправлено")
     except (smtplib.SMTPException, OSError) as error:
-        print(f"Не удалось отправить письмо: {error}")
+        logger.error(f"Не удалось отправить письмо: {error}")
     return 1
 
 
