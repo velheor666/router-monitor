@@ -10,10 +10,11 @@ from datetime import datetime
 from email.message import EmailMessage
 
 from dotenv import load_dotenv
+from pathlib import Path
 
 TIMEOUT = 5 # секунд
 
-load_dotenv()  #читает .env из текущей папки
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")  #читает .env из любой папки
 
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.mail.ru")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
