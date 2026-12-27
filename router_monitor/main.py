@@ -1,16 +1,15 @@
 """Мониторинг роутера: проверка доступности и уведомления на email."""
 
 import argparse
-import sys
-
-import requests
 import os
 import smtplib
+import sys
 from datetime import datetime
 from email.message import EmailMessage
-
-from dotenv import load_dotenv
 from pathlib import Path
+
+import requests
+from dotenv import load_dotenv
 
 TIMEOUT = 5 # секунд
 
@@ -60,7 +59,7 @@ def main() -> int:
     try:
         send_alert(args.url)
         print("Уведомление отправлено")
-    except Exception as error:
+    except (smtplib.SMTPException, OSError) as error:
         print(f"Не удалось отправить письмо: {error}")
     return 1
 

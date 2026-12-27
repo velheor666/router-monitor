@@ -1,5 +1,6 @@
-import requests
 from unittest.mock import MagicMock, patch
+
+import requests
 
 from router_monitor.main import check_router
 
