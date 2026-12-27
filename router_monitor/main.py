@@ -5,6 +5,7 @@ import logging
 import os
 import smtplib
 import sys
+import time
 from datetime import datetime
 from email.message import EmailMessage
 from pathlib import Path
@@ -13,6 +14,8 @@ import requests
 from dotenv import load_dotenv
 
 TIMEOUT = 5 # секунд
+ALERT_COOLDOWN = 3600 # секунд между письмами
+ALERT_STAMP = Path(__file__).resolve().parent.parent / ".last_alert"
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")  # читает .env из любой папки
 logging.basicConfig(
@@ -66,11 +69,20 @@ def main() -> int:
         logger.info("Роутер в порядке")
         return 0
     logger.warning("Роутер не отвечает!")
+    now = time.time()
     try:
-        send_alert(args.url)
-        logger.info("Уведомление отправлено")
-    except (smtplib.SMTPException, OSError) as error:
-        logger.error(f"Не удалось отправить письмо: {error}")
+        last_alert = ALERT_STAMP.stat().st_mtime
+    except FileNotFoundError:
+        last_alert = 0.0
+    if now - last_alert < ALERT_COOLDOWN:
+        logger.warning("Письмо уже отправлялось за последний час - молчу")
+    else:
+        try:
+            send_alert(args.url)
+            ALERT_STAMP.touch()
+            logger.info("Уведомление отправлено")
+        except (smtplib.SMTPException, OSError) as error:
+            logger.error(f"Не удалось отправить письмо: {error}")
     return 1
 
 
