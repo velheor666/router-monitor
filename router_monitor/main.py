@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 
 TIMEOUT = 5 # секунд
 
-load_dotenv(Path(__file__).resolve().parent.parent / ".env")  #читает .env из любой папки
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")  # читает .env из любой папки
 
 SMTP_HOST = os.getenv("SMTP_HOST", "smtp.mail.ru")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
@@ -66,6 +66,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-
-
-import collections
