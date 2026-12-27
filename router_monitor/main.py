@@ -35,12 +35,12 @@ SMTP_PASSWORD = os.getenv("SMTP_PASSWORD")
 ALERT_TO = os.getenv("ALERT_TO")
 
 
-def send_alert(url: str) -> None:
+def send_alert(url, recipient) -> None:
     """Отправляет письмо о недоступности роутера."""
     msg = EmailMessage()
     msg["Subject"] = f"Роутер не отвечает: {url}"
     msg["From"] = SMTP_USER
-    msg["To"] = ALERT_TO
+    msg["To"] = recipient
     msg.set_content(
         f"Роутер {url} не отвечает.\n"
         f"Проверено: {datetime.now():%Y-%m-%d %H:%M:%S}"
@@ -63,7 +63,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Проверка доступности роутера")
     parser.add_argument("url", nargs="?", default="http://192.168.0.1",
                         help="адрес роутера (по умолчанию http://192.168.0.1)")
+    parser.add_argument("--cooldown", type=int, default=ALERT_COOLDOWN,
+                        help="пауза между письмами, секунд")
+    parser.add_argument("--to", default=None,
+                        help="получатель письма (перекрывает значение из .env)")
     args = parser.parse_args()
+
+    recipient = args.to or ALERT_TO
 
     if check_router(args.url):
         logger.info("Роутер в порядке")
@@ -74,11 +80,11 @@ def main() -> int:
         last_alert = ALERT_STAMP.stat().st_mtime
     except FileNotFoundError:
         last_alert = 0.0
-    if now - last_alert < ALERT_COOLDOWN:
+    if now - last_alert < args.cooldown:
         logger.warning("Письмо уже отправлялось за последний час - молчу")
     else:
         try:
-            send_alert(args.url)
+            send_alert(args.url, recipient)
             ALERT_STAMP.touch()
             logger.info("Уведомление отправлено")
         except (smtplib.SMTPException, OSError) as error:
