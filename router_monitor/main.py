@@ -63,12 +63,16 @@ def check_router(url: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Проверка доступности роутера")
-    parser.add_argument("url", nargs="?", default="http://192.168.0.1",
-                        help="адрес роутера (по умолчанию http://192.168.0.1)")
+    parser.add_argument(
+                        "url", nargs="?",
+                        default=os.environ.get("ROUTER_URL", "http://192.168.0.1"),
+                        help="адрес роутера (по умолчанию из .env: ROUTER_URL)"
+                        )
     parser.add_argument("--cooldown", type=int, default=ALERT_COOLDOWN,
                         help="пауза между письмами, секунд")
     parser.add_argument("--to", default=None,
-                        help="получатель письма (перекрывает значение из .env)")
+                        help="получатель письма (перекрывает значение из .env)"
+                        )
     args = parser.parse_args()
 
     recipient = args.to or ALERT_TO
