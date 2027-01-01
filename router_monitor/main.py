@@ -13,6 +13,8 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
+from router_monitor.notify import Notifier
+
 TIMEOUT = 5 # секунд
 ALERT_COOLDOWN = 3600 # секунд между письмами
 ALERT_STAMP = Path(__file__).resolve().parent.parent / ".last_alert"
@@ -71,8 +73,18 @@ def main() -> int:
 
     recipient = args.to or ALERT_TO
 
+    notifier = Notifier(
+        smtp_host=SMTP_HOST,
+        smtp_port=SMTP_PORT,
+        login=SMTP_USER,
+        password=SMTP_PASSWORD,
+        from_addr=SMTP_USER,
+        to_addr=recipient,
+    )
+
     if check_router(args.url):
         logger.info("Роутер в порядке")
+        notifier.flush_pending()
         return 0
     logger.warning("Роутер не отвечает!")
     now = time.time()
@@ -83,12 +95,16 @@ def main() -> int:
     if now - last_alert < args.cooldown:
         logger.warning("Письмо уже отправлялось за последний час - молчу")
     else:
-        try:
-            send_alert(args.url, recipient)
+        ok = notifier.send(
+            f"Роутер не отвечает: {args.url}",
+            f"Монитор не смог связаться с роутером {args.url}",
+        )
+        if ok:
             ALERT_STAMP.touch()
             logger.info("Уведомление отправлено")
-        except (smtplib.SMTPException, OSError) as error:
-            logger.error(f"Не удалось отправить письмо: {error}")
+        else:
+            logger.warning("Сети нет, алерт ждет в очереди")
+    notifier.flush_pending()
     return 1
 
 

@@ -6,3 +6,4 @@ _pycache_/
 monitor.log
 .pytest_cache/
 .last_alert
+test-phone.txt
