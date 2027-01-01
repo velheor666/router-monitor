@@ -1,37 +1,32 @@
 # router-monitor
 
-Мониторинг домашнего роутера: проверяет доступность шлюза и присылает
-письмо, если роутер перестал отвечать. Письма сдерживаются cooldown-ом —
-не чаще одного в час, чтобы не превращать падение сети в спам.
-
-## Что умеет
-
-- проверка доступности роутера по ping;
-- запись результатов в `monitor.log`;
-- email-уведомление о падении через SMTP;
-- cooldown: повторные алерты не чаще раза в час;
-- флаги `--cooldown` и `--to` для настройки без правки кода.
-
-## Установка
-
-Требуется Python 3. 
-
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install -e .
+Мониторинг доступности роутера: каждые N минут (задается в crontab, в примере 5 минут) проверяет HTTP-ответ
+и шлёт письмо, если роутер не отвечает. Письма при недоступной сети
+накапливаются в очереди и отправляются позже при появлении сети.
 
 ## Настройка
 
-    cp .env.example .env
+1. Создать `.env` рядом с кодом:
 
-Заполните `.env` реальными значениями (SMTP_HOST, SMTP_PORT, SMTP_USER,
-SMTP_PASSWORD, ALERT_TO). Файл `.env` не попадает в репозиторий — он
-в `.gitignore`, там можно хранить пароли.
+   SMTP_HOST=smtp.mail.ru (указать свой)
+   SMTP_PORT=465
+   SMTP_USER=почта_отправителя
+   SMTP_PASSWORD=пароль_приложения 
+    # пароль берется из почтового клиента в настройках --> пароль для приложений --> создать пароль
+   ALERT_TO=почта_получателя
+   ROUTER_URL=http://IP_Вашего роутера
 
-## Запуск
+2. Установить зависимости:
 
-    python3 -m router_monitor
+   python -m venv .venv
+   .venv/bin/pip install requests python-dotenv
 
-## Тесты
+## Запуск вручную
 
-    pytest
+.venv/bin/python -m router_monitor.main [адрес (http://IP_Вашего роутера)]
+
+## Автозапуск (cron)
+
+*/5 * * * * cd /home/sega/projects/router-monitor && .venv/bin/python -m router_monitor.main >> monitor.log 2>&1
+
+Лог пишется в monitor.log.
